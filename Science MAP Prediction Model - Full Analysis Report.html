@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science MAP Prediction Model - Full Analysis Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        @page {
+            size: letter;
+            margin: 0.75in;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #1a1a2e;
+            line-height: 1.7;
+            background: #fff;
+            font-size: 11pt;
+        }
+
+        .page-break { page-break-before: always; }
+
+        /* Cover Page */
+        .cover {
+            text-align: center;
+            padding: 120px 40px 60px;
+            min-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .cover-line {
+            width: 80px; height: 4px; background: #2563eb;
+            border-radius: 2px; margin: 32px auto;
+        }
+        .cover h1 {
+            font-size: 2.4rem; font-weight: 700; color: #0f172a;
+            letter-spacing: -0.5px; margin-bottom: 8px;
+        }
+        .cover h2 {
+            font-size: 1.3rem; font-weight: 400; color: #64748b;
+            margin-bottom: 0;
+        }
+        .cover-meta {
+            margin-top: 60px; font-size: 0.9rem; color: #94a3b8;
+        }
+        .cover-meta p { margin: 4px 0; }
+
+        /* Table of Contents */
+        .toc { padding: 40px 0; }
+        .toc h2 { font-size: 1.5rem; margin-bottom: 24px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+        .toc-list { list-style: none; }
+        .toc-list li {
+            padding: 10px 0; border-bottom: 1px dotted #e2e8f0;
+            display: flex; justify-content: space-between; align-items: baseline;
+        }
+        .toc-list li a { text-decoration: none; color: #1e40af; font-weight: 500; font-size: 0.95rem; }
+        .toc-list li span { color: #94a3b8; font-size: 0.85rem; }
+        .toc-section { font-weight: 700; font-size: 1rem; color: #0f172a; padding-top: 16px; }
+
+        /* Section Headers */
+        h2.section-title {
+            font-size: 1.6rem; color: #0f172a; font-weight: 700;
+            border-left: 5px solid #2563eb; padding-left: 16px;
+            margin: 48px 0 24px;
+        }
+        h3 {
+            font-size: 1.15rem; color: #0f172a; font-weight: 600;
+            margin: 32px 0 16px;
+        }
+        h4 {
+            font-size: 1rem; color: #334155; font-weight: 600;
+            margin: 24px 0 12px;
+        }
+
+        p { margin: 10px 0; color: #334155; }
+        strong { color: #0f172a; }
+
+        /* Callout Boxes */
+        .callout {
+            border-radius: 10px; padding: 20px 24px; margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        .callout-blue {
+            background: #eff6ff; border: 1px solid #bfdbfe;
+        }
+        .callout-blue p { color: #1e40af; }
+        .callout-red {
+            background: #fef2f2; border: 1px solid #fecaca;
+        }
+        .callout-red p { color: #991b1b; }
+        .callout-green {
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+        }
+        .callout-green p { color: #166534; }
+        .callout-amber {
+            background: #fffbeb; border: 1px solid #fde68a;
+        }
+        .callout-amber p { color: #92400e; }
+        .callout-gray {
+            background: #f8fafc; border: 1px solid #e2e8f0;
+        }
+        .callout-gray p { color: #475569; }
+        .callout h4 { margin-top: 0; margin-bottom: 8px; }
+
+        /* Tables */
+        table {
+            width: 100%; border-collapse: collapse; margin: 16px 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 10px 14px; text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc; font-weight: 600; color: #0f172a;
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        tr:hover { background: #f8fafc; }
+        tr.best { background: #f0fdf4; }
+        tr.worst { background: #fef2f2; }
+
+        /* Formula Boxes */
+        .formula-box {
+            background: #1e293b; color: #e2e8f0; border-radius: 10px;
+            padding: 24px 28px; margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .formula-label {
+            color: #94a3b8; font-family: 'Inter', sans-serif;
+            font-size: 0.75rem; text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 10px;
+        }
+        .formula-text {
+            color: #38bdf8; font-size: 1.05rem; font-weight: 600;
+            line-height: 1.8;
+        }
+        .formula-note {
+            color: #94a3b8; font-family: 'Inter', sans-serif;
+            font-size: 0.85rem; margin-top: 10px;
+        }
+
+        /* Stat Highlights */
+        .stat-row {
+            display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0;
+        }
+        .stat-box {
+            flex: 1; min-width: 140px; text-align: center;
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 10px; padding: 20px 16px;
+        }
+        .stat-value {
+            font-size: 2rem; font-weight: 700; line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.8rem; color: #64748b; margin-top: 6px;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .blue { color: #2563eb; }
+        .red { color: #dc2626; }
+        .green { color: #16a34a; }
+        .amber { color: #d97706; }
+
+        /* Lists */
+        ul, ol {
+            padding-left: 24px; margin: 10px 0;
+        }
+        li { padding: 4px 0; color: #334155; }
+
+        /* Anchor Table Visual */
+        .anchor-grid {
+            display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0;
+            justify-content: center;
+        }
+        .anchor-item {
+            background: #f1f5f9; border: 1px solid #cbd5e1;
+            border-radius: 8px; padding: 12px 16px; text-align: center;
+            min-width: 80px;
+        }
+        .anchor-grade { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .anchor-rit { font-size: 1.3rem; font-weight: 700; color: #2563eb; margin-top: 2px; }
+
+        /* Comparison Side-by-Side */
+        .compare-row {
+            display: flex; gap: 24px; margin: 20px 0;
+        }
+        .compare-box {
+            flex: 1; border-radius: 10px; padding: 24px; text-align: center;
+        }
+        .compare-box.old-model {
+            background: #fef2f2; border: 1px solid #fecaca;
+        }
+        .compare-box.new-model {
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+        }
+        .compare-box h4 { margin: 0 0 12px; }
+        .compare-value {
+            font-size: 2.5rem; font-weight: 700; line-height: 1.2;
+        }
+        .compare-box.old-model .compare-value { color: #dc2626; }
+        .compare-box.new-model .compare-value { color: #16a34a; }
+        .compare-label { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+
+        /* Separator */
+        hr {
+            border: none; border-top: 1px solid #e2e8f0;
+            margin: 32px 0;
+        }
+
+        .footnote {
+            font-size: 0.8rem; color: #94a3b8; margin-top: 32px;
+            padding-top: 16px; border-top: 1px solid #e2e8f0;
+        }
+
+        @media print {
+            body { font-size: 10pt; }
+            .cover { min-height: auto; padding: 80px 0; }
+            .callout, .formula-box, .stat-box, .anchor-item, .compare-box { break-inside: avoid; }
+            h2.section-title, h3, h4 { break-after: avoid; }
+            table { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+    <h2>Alpha School Science Program</h2>
+    <h1>MAP Prediction Model</h1>
+    <h1 style="font-size: 1.8rem; font-weight: 400; color: #64748b;">Full Analysis Report</h1>
+    <div class="cover-line"></div>
+    <p style="color: #64748b; font-size: 1rem; max-width: 600px;">Verification of the current BrainLift prediction model, validation against 241 actual Winter 2025-26 science scores, and recommendations for an improved prediction approach.</p>
+    <div class="cover-meta">
+        <p>Data: Winter 2026 Science MAP (as of January 30, 2026)</p>
+        <p>Validation Set: 241 students with actual scores out of 315 enrolled</p>
+        <p>Document Generated: February 2026</p>
+    </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="page-break"></div>
+<div class="toc">
+    <h2>Table of Contents</h2>
+    <ul class="toc-list">
+        <li class="toc-section"><span>Part I: Current Model</span></li>
+        <li><a href="#sec1">1. Executive Summary</a> <span>Key findings at a glance</span></li>
+        <li><a href="#sec2">2. How the Current Model Works</a> <span>Reverse-engineered architecture</span></li>
+        <li><a href="#sec3">3. BrainLift Document Review</a> <span>What the documentation claims</span></li>
+        <li><a href="#sec4">4. Verification: Current Model vs. Actual Scores</a> <span>Performance against 241 students</span></li>
+        <li><a href="#sec5">5. Error Analysis by Subgroup</a> <span>Where the model fails worst</span></li>
+        <li class="toc-section"><span>Part II: Why the Model Fails</span></li>
+        <li><a href="#sec6">6. Root Causes of Overprediction</a> <span>Structural problems identified</span></li>
+        <li><a href="#sec7">7. What Actual Growth Looks Like</a> <span>Distribution and variance</span></li>
+        <li class="toc-section"><span>Part III: Recommended Improvements</span></li>
+        <li><a href="#sec8">8. Alternative Models Tested</a> <span>Comprehensive model comparison</span></li>
+        <li><a href="#sec9">9. Recommended New Formula</a> <span>Blend model and simple alternative</span></li>
+        <li><a href="#sec10">10. Seasonal Adjustments</a> <span>Spring, Fall, and year-over-year</span></li>
+        <li><a href="#sec11">11. Implementation Guidance</a> <span>How to operationalize the new model</span></li>
+        <li class="toc-section"><span>Appendices</span></li>
+        <li><a href="#appA">A. Full CGP-to-RIT Mapping Table</a></li>
+        <li><a href="#appB">B. Full Model Comparison Data</a></li>
+    </ul>
+</div>
+
+<!-- ==================== 1. EXECUTIVE SUMMARY ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec1">1. Executive Summary</h2>
+
+<div class="callout callout-red">
+    <h4>Bottom Line</h4>
+    <p>The current BrainLift prediction model for science MAP scores is <strong>performing 5.5&times; worse than documented claims</strong>. It overpredicts by an average of +4.36 RIT points, causing 64% of students to appear to "fail" their prediction. A straightforward replacement &mdash; blending the student's actual Fall score with BrainLift's output and NWEA growth norms &mdash; <strong>reduces error by 38%</strong> and nearly eliminates systematic bias.</p>
+</div>
+
+<div class="stat-row">
+    <div class="stat-box">
+        <div class="stat-value red">8.26</div>
+        <div class="stat-label">Current Model MAE</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value green">5.12</div>
+        <div class="stat-label">Recommended Model MAE</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value red">+4.36</div>
+        <div class="stat-label">Current Bias (RIT pts)</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value green">-0.51</div>
+        <div class="stat-label">New Bias (RIT pts)</div>
+    </div>
+</div>
+
+<h3>Key Findings</h3>
+<ol>
+    <li><strong>The BrainLift model architecture was confirmed</strong> through reverse-engineering: CGP (Current Grade Prediction) = HGM + discounted coursework credit, converted to RIT via an anchor table with linear interpolation.</li>
+    <li><strong>The model systematically overpredicts.</strong> Mean predicted growth is 9.45 RIT points; actual mean growth is 5.03 points &mdash; nearly 2&times; the overprediction.</li>
+    <li><strong>BrainLift claims MAE of 1&ndash;2 RIT and RMSE of 7.5.</strong> Actual science performance: MAE 8.26, RMSE 10.84.</li>
+    <li><strong>Every alternative model tested outperforms the current one</strong>, including the simplest approach (Fall RIT + 1&times; NWEA projected growth).</li>
+    <li><strong>The recommended blend model</strong> (0.7 &times; Fall RIT + 0.3 &times; CGP_RIT + 1.0 &times; NWEA) achieves MAE 5.12 with near-zero bias, preserving BrainLift's insight while anchoring to empirical data.</li>
+</ol>
+
+<!-- ==================== 2. HOW THE CURRENT MODEL WORKS ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec2">2. How the Current Model Works</h2>
+
+<p>The prediction model was reverse-engineered from data in the <em>USE THIS FILE_Science_MAP_Consolidated_With_Retakes</em> workbook (288 science students) and validated against the <em>Student-Level Predictions</em> file (241 with actual Winter scores). The model operates in two steps.</p>
+
+<h3>Step 1: Calculate Current Grade Prediction (CGP)</h3>
+
+<p>The CGP combines two inputs:</p>
+<ul>
+    <li><strong>Highest Grade Mastered (HGM) 25-26:</strong> The highest grade level at which the student has achieved 90%+ on a standardized test. This is the primary driver.</li>
+    <li><strong>Coursework Credit:</strong> A fractional increment based on effective grades mastered, discounted by an "effectiveness factor" that varies by subject and grade level.</li>
+</ul>
+
+<div class="formula-box">
+    <div class="formula-label">CGP Calculation</div>
+    <div class="formula-text">CGP = HGM + (Effective_Grades &times; Effectiveness_Factor)</div>
+    <div class="formula-note">Effectiveness Factor for science estimated at 0.25&ndash;0.32 per effective grade (varies by HGM level). CGP is capped at HGM + 1.0 (one grade above mastery).</div>
+</div>
+
+<p><strong>Empirical findings on the CGP-HGM relationship</strong> (n=137 students with both values):</p>
+<ul>
+    <li>Mean CGP &minus; HGM: <strong>+0.472 grade levels</strong></li>
+    <li>Median CGP &minus; HGM: <strong>+0.400</strong></li>
+    <li>Range: 0.000 to 3.400 (the 3.4 outlier appears to be a data anomaly)</li>
+    <li>Students with HGM=9 or HGM=10 get almost no coursework boost (+0.033 and 0.000), confirming a ceiling effect at higher mastery levels.</li>
+</ul>
+
+<h3>Step 2: Convert CGP to Predicted RIT Score</h3>
+
+<p>The BrainLift document describes a 3rd-degree polynomial regression (R&sup2; = 0.89, ~1,500 data points) mapping grade mastery to RIT scores. In practice, the actual data reveals this operates as <strong>piecewise linear interpolation</strong> between integer-grade anchor points:</p>
+
+<div class="anchor-grid">
+    <div class="anchor-item"><div class="anchor-grade">Grade 2</div><div class="anchor-rit">207</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 3</div><div class="anchor-rit">214</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 4</div><div class="anchor-rit">224</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 5</div><div class="anchor-rit">235</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 6</div><div class="anchor-rit">236</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 7</div><div class="anchor-rit">241</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 8</div><div class="anchor-rit">245</div></div>
+    <div class="anchor-item"><div class="anchor-grade">Grade 9</div><div class="anchor-rit">249</div></div>
+</div>
+
+<p>Fractional CGP values are linearly interpolated between adjacent anchors. For example:</p>
+<ul>
+    <li>CGP 3.5 &rarr; 214 + 0.5 &times; (224 &minus; 214) = <strong>219 RIT</strong></li>
+    <li>CGP 5.5 &rarr; 235 + 0.5 &times; (236 &minus; 235) = <strong>235.5 &cong; 236 RIT</strong></li>
+    <li>CGP 7.5 &rarr; 241 + 0.5 &times; (245 &minus; 241) = <strong>243 RIT</strong></li>
+</ul>
+
+<p><strong>Verification:</strong> This anchor table reproduces 82.4% of the file's predicted RIT scores within 0.5 RIT points, confirming the mapping.</p>
+
+<h3>Step 3: Derive Growth X (Output, Not Input)</h3>
+
+<div class="callout callout-blue">
+    <h4>Critical Discovery</h4>
+    <p>Growth X is <strong>derived from</strong> the prediction, not used as input to it. The formula is:</p>
+    <p style="font-family: monospace; font-size: 1rem;"><strong>Growth X = (Predicted RIT &minus; Fall RIT) / NWEA Projected Growth</strong></p>
+    <p>This means the system first calculates the predicted score, then expresses the implied growth as a multiple of NWEA norms. The Growth X shown in the data is a presentation metric, not a model parameter.</p>
+</div>
+
+<!-- ==================== 3. BRAINLIFT DOCUMENT REVIEW ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec3">3. BrainLift Document Review</h2>
+
+<p>The file <em>"MAP &mdash; Predictions &amp; Goals BrainLift.docx"</em> was reviewed in full (154 paragraphs). Below is a summary of what the document claims and how it aligns with the reverse-engineered findings.</p>
+
+<h3>3.1 Core Beliefs (Spiky POVs)</h3>
+<p>The document states that the highest standardized test grade passed at 90% accuracy is the single most important predictor of MAP scores. It explicitly deprioritizes:</p>
+<ul>
+    <li>"Careless error" adjustments (these overpredict)</li>
+    <li>NWEA linking studies (deemed inaccurate)</li>
+    <li>Past RIT + work-done models (too noisy)</li>
+</ul>
+
+<h3>3.2 Previous Model: HGM + 2.5</h3>
+<p>The document describes a prior model that added a flat +2.5 grade levels to HGM, then converted through the RIT mapping. Known issues included overestimation at higher grades and RMSE of ~14.</p>
+
+<h3>3.3 Current Model: HGM + Coursework to RIT</h3>
+<p>The improved (current) model:</p>
+<ul>
+    <li>Uses a <strong>3rd-order polynomial regression</strong> (R&sup2; = 0.89, ~1,500 data points) to map grade mastery to baseline RIT</li>
+    <li>Adds a <strong>coursework increment</strong>: the fraction of the next grade completed, multiplied by the RIT gap to the next grade's anchor, discounted by an <strong>effectiveness factor</strong> (50&ndash;80% depending on subject and grade)</li>
+    <li><strong>Hard cap:</strong> Prediction never exceeds one grade above HGM</li>
+    <li>Science is noted as having <strong>"very low expectations of growth"</strong></li>
+</ul>
+
+<h3>3.4 Claimed Performance</h3>
+<table>
+    <thead><tr><th>Metric</th><th>BrainLift Claims</th><th>Actual (Science, n=241)</th><th>Gap</th></tr></thead>
+    <tbody>
+        <tr class="worst"><td>MAE</td><td>1&ndash;2 RIT points</td><td><strong>8.26 RIT points</strong></td><td>5.5&times; worse</td></tr>
+        <tr class="worst"><td>RMSE</td><td>7.5</td><td><strong>10.84</strong></td><td>1.4&times; worse</td></tr>
+        <tr><td>Bias</td><td>Not specified</td><td><strong>+4.36 (overpredicts)</strong></td><td>&mdash;</td></tr>
+    </tbody>
+</table>
+
+<div class="callout callout-amber">
+    <h4>Why the Discrepancy?</h4>
+    <p>The claimed MAE of 1&ndash;2 RIT points likely comes from one or more of: (a) in-sample fitting rather than out-of-sample validation, (b) cross-subject averages where math and reading perform better, or (c) historical data where curriculum alignment was stronger. The document itself acknowledges science has "very low expectations of growth," but the model parameters don't sufficiently account for this.</p>
+</div>
+
+<h3>3.5 Does BrainLift Match What Was Reverse-Engineered?</h3>
+
+<div class="callout callout-green">
+    <h4>Yes &mdash; substantially.</h4>
+    <p>The BrainLift document describes exactly the architecture found in the data: HGM as baseline, coursework as a capped fractional increment, polynomial/interpolation conversion to RIT. The CGP field in the data IS the intermediate output of the BrainLift model. The anchor table IS the discrete implementation of the polynomial. The architecture is confirmed.</p>
+</div>
+
+<!-- ==================== 4. VERIFICATION ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec4">4. Verification: Current Model vs. Actual Scores</h2>
+
+<p>The model was validated against <strong>241 science students</strong> who took both the Fall 2025&ndash;26 and Winter 2025&ndash;26 MAP tests.</p>
+
+<h3>4.1 Overall Performance</h3>
+
+<table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Interpretation</th></tr></thead>
+    <tbody>
+        <tr><td>Mean Absolute Error (MAE)</td><td><strong>8.26 RIT</strong></td><td>Average prediction misses by 8+ points</td></tr>
+        <tr><td>Root Mean Squared Error (RMSE)</td><td><strong>10.84 RIT</strong></td><td>Penalizes large errors; substantial variance</td></tr>
+        <tr><td>Mean Bias</td><td><strong>+4.36 RIT</strong></td><td>Systematic overprediction</td></tr>
+        <tr><td>Median Error</td><td><strong>+5.00 RIT</strong></td><td>Half of predictions are 5+ points too high</td></tr>
+        <tr><td>% Overpredicted</td><td><strong>63.5%</strong></td><td>Nearly 2 in 3 predictions too high</td></tr>
+        <tr><td>% Within &plusmn;3 RIT</td><td><strong>25.3%</strong></td><td>Only 1 in 4 predictions are "close"</td></tr>
+        <tr><td>% Within &plusmn;5 RIT</td><td><strong>40.7%</strong></td><td>Fewer than half are within a reasonable band</td></tr>
+        <tr><td>% Within &plusmn;10 RIT</td><td><strong>66.0%</strong></td><td>A third of predictions off by 10+ points</td></tr>
+        <tr><td>Max Overprediction</td><td><strong>+44 RIT</strong></td><td>Extreme outlier</td></tr>
+        <tr><td>Max Underprediction</td><td><strong>&minus;46 RIT</strong></td><td>Extreme outlier</td></tr>
+    </tbody>
+</table>
+
+<h3>4.2 Predicted vs. Actual Growth</h3>
+
+<div class="compare-row">
+    <div class="compare-box old-model">
+        <h4 style="color: #991b1b;">Predicted Growth</h4>
+        <div class="compare-value">9.45</div>
+        <div class="compare-label">Mean RIT points growth</div>
+    </div>
+    <div class="compare-box new-model">
+        <h4 style="color: #166534;">Actual Growth</h4>
+        <div class="compare-value">5.03</div>
+        <div class="compare-label">Mean RIT points growth</div>
+    </div>
+</div>
+
+<p>The model predicts nearly <strong>double</strong> the actual growth rate. This gap means students who are growing at a healthy pace are flagged as "underperforming" relative to an inflated target.</p>
+
+<!-- ==================== 5. ERROR BY SUBGROUP ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec5">5. Error Analysis by Subgroup</h2>
+
+<h3>5.1 Error by Grade Level</h3>
+
+<table>
+    <thead><tr><th>Grade</th><th>N</th><th>MAE</th><th>Bias</th><th>Actual Growth</th><th>Predicted Growth</th></tr></thead>
+    <tbody>
+        <tr><td>Grade 2</td><td>3</td><td>3.67</td><td>+1.67</td><td>+11.33</td><td>+13.00</td></tr>
+        <tr><td>Grade 3</td><td>17</td><td>6.24</td><td>+1.35</td><td>+7.35</td><td>+8.71</td></tr>
+        <tr><td>Grade 4</td><td>27</td><td>7.04</td><td>+3.78</td><td>+6.41</td><td>+10.19</td></tr>
+        <tr><td>Grade 5</td><td>38</td><td>6.53</td><td>+3.39</td><td>+5.05</td><td>+8.45</td></tr>
+        <tr><td>Grade 6</td><td>42</td><td>7.64</td><td>+3.76</td><td>+4.98</td><td>+8.74</td></tr>
+        <tr><td>Grade 7</td><td>42</td><td>8.17</td><td>+4.91</td><td>+4.90</td><td>+9.81</td></tr>
+        <tr><td>Grade 8</td><td>44</td><td>8.20</td><td>+3.39</td><td>+4.23</td><td>+7.61</td></tr>
+        <tr class="worst"><td>Grade 9</td><td>23</td><td>13.26</td><td>+11.26</td><td>+3.17</td><td>+14.43</td></tr>
+        <tr class="worst"><td>Grade 10</td><td>3</td><td>18.00</td><td>+7.33</td><td>+3.33</td><td>+10.67</td></tr>
+    </tbody>
+</table>
+
+<div class="callout callout-red">
+    <h4>Grade 9 is a Crisis Point</h4>
+    <p>For 9th graders, the model overpredicts by an average of <strong>+11.26 RIT points</strong> (MAE = 13.26). Actual growth averages only +3.17 points, but the model predicts +14.43. These students are being set up to "fail" a wildly unrealistic target.</p>
+</div>
+
+<h3>5.2 Error by Fall RIT Score Quartile</h3>
+
+<table>
+    <thead><tr><th>Quartile</th><th>Fall RIT Range</th><th>N</th><th>MAE</th><th>Bias</th></tr></thead>
+    <tbody>
+        <tr><td>Q1 (Lowest)</td><td>169&ndash;197</td><td>60</td><td>7.25</td><td>+2.40</td></tr>
+        <tr><td>Q2</td><td>198&ndash;210</td><td>60</td><td>7.15</td><td>+2.68</td></tr>
+        <tr><td>Q3</td><td>211&ndash;223</td><td>61</td><td>9.13</td><td>+5.70</td></tr>
+        <tr class="worst"><td>Q4 (Highest)</td><td>224&ndash;253</td><td>60</td><td>9.52</td><td>+6.66</td></tr>
+    </tbody>
+</table>
+
+<p>The model is worst for <strong>high-scoring students</strong>. Students in the top quartile (Fall RIT 224+) face an average overprediction of +6.66 points. This is the ceiling effect: the RIT scale compresses at higher scores, making additional growth progressively harder.</p>
+
+<h3>5.3 Correlation Analysis</h3>
+
+<p>Correlations between student characteristics and actual growth (r values):</p>
+<table>
+    <thead><tr><th>Variable</th><th>Correlation (r)</th><th>Interpretation</th></tr></thead>
+    <tbody>
+        <tr><td>Fall RIT Score</td><td><strong>&minus;0.411</strong></td><td>Strongest predictor. Lower-scoring students grow more.</td></tr>
+        <tr><td>NWEA Projected Growth</td><td><strong>+0.291</strong></td><td>NWEA norms do predict relative growth.</td></tr>
+        <tr><td>Current Grade Prediction (CGP)</td><td><strong>&minus;0.187</strong></td><td>Weak negative &mdash; higher CGP ≠ more growth.</td></tr>
+        <tr><td>Age Grade</td><td><strong>&minus;0.174</strong></td><td>Older students grow less (smaller NWEA norms).</td></tr>
+    </tbody>
+</table>
+
+<div class="callout callout-blue">
+    <p>The current model relies entirely on CGP (r = &minus;0.187) while ignoring Fall RIT (r = &minus;0.411) and NWEA projections (r = +0.291). The two strongest predictors of actual growth are not used.</p>
+</div>
+
+<!-- ==================== 6. ROOT CAUSES ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec6">6. Root Causes of Overprediction</h2>
+
+<h3>6.1 The Model Ignores the Student's Starting Point</h3>
+<p>Two students with the same HGM but very different Fall RIT scores receive the same prediction. A student at CGP 5.0 gets a predicted RIT of 235 regardless of whether their Fall RIT was 215 or 235. The first student would need +20 points of growth; the second needs +0. The model treats them identically.</p>
+
+<h3>6.2 The Model Ignores NWEA Growth Projections</h3>
+<p>NWEA projected growth values are derived from normative data on millions of students. They capture individual-level growth expectations based on starting score, grade, and testing window. The current model discards this entirely, relying only on platform-internal data (HGM and coursework).</p>
+
+<h3>6.3 The Science Effectiveness Factor Is Too Generous</h3>
+<p>The BrainLift document specifies effectiveness factors of 50&ndash;80% for coursework. For science specifically, the observed relationship between coursework completion and MAP growth suggests the real effectiveness is closer to <strong>15&ndash;25%</strong>. The platform's science curriculum does not map well to NWEA's science construct.</p>
+
+<h3>6.4 The Ceiling Effect Is Not Modeled</h3>
+<p>Note the compression in the anchor table: Grade 5 &rarr; 235 RIT, Grade 6 &rarr; 236 RIT &mdash; only a 1-point gap. But Grade 3 &rarr; 214, Grade 4 &rarr; 224 is a 10-point gap. The RIT scale compresses at upper grades, but the model still predicts large growth for students already at high RIT values.</p>
+
+<h3>6.5 22.8% of Students Had Negative Growth</h3>
+<p>Nearly a quarter of students scored <em>lower</em> on Winter MAP than Fall MAP. No model based on coursework and test mastery can predict score regression &mdash; the causes are test-day factors, knowledge fade, anxiety, or disengagement that are invisible to the platform.</p>
+
+<!-- ==================== 7. ACTUAL GROWTH ==================== -->
+<h2 class="section-title" id="sec7">7. What Actual Growth Looks Like</h2>
+
+<div class="stat-row">
+    <div class="stat-box">
+        <div class="stat-value blue">5.03</div>
+        <div class="stat-label">Mean Growth</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value blue">5.0</div>
+        <div class="stat-label">Median Growth</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value amber">7.28</div>
+        <div class="stat-label">Std Deviation</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value red">22.8%</div>
+        <div class="stat-label">Negative Growth</div>
+    </div>
+</div>
+
+<h3>Growth Distribution</h3>
+<table>
+    <thead><tr><th>Growth Range</th><th>% of Students</th><th>Interpretation</th></tr></thead>
+    <tbody>
+        <tr class="worst"><td>Negative (score dropped)</td><td>22.8%</td><td>Nearly 1 in 4 regressed</td></tr>
+        <tr><td>0 (flat)</td><td>4.6%</td><td>No movement</td></tr>
+        <tr><td>+1 to +3 points</td><td>14.5%</td><td>Minimal growth</td></tr>
+        <tr><td>+4 to +7 points</td><td>26.6%</td><td>Moderate growth</td></tr>
+        <tr><td>+8 to +10 points</td><td>14.1%</td><td>Strong growth</td></tr>
+        <tr class="best"><td>+11 or more points</td><td>17.4%</td><td>Exceptional growth</td></tr>
+    </tbody>
+</table>
+
+<p>The standard deviation of 7.28 is enormous relative to the mean of 5.03. This means individual outcomes are highly variable, and any prediction model will have a hard floor on accuracy around MAE &cong; 5.</p>
+
+<h3>NWEA Growth Goal Achievement</h3>
+<ul>
+    <li><strong>71.5%</strong> of students achieved at least 1&times; NWEA projected growth (national average rate)</li>
+    <li><strong>62.8%</strong> achieved at least 2&times; NWEA projected growth (Alpha's target)</li>
+</ul>
+
+<!-- ==================== 8. ALTERNATIVE MODELS ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec8">8. Alternative Models Tested</h2>
+
+<p>Eight alternative models were tested against the same 241 students. All outperform the current BrainLift model.</p>
+
+<table>
+    <thead>
+        <tr><th>Model</th><th>MAE</th><th>RMSE</th><th>Bias</th><th>&plusmn;3 RIT</th><th>&plusmn;5 RIT</th><th>Over%</th></tr>
+    </thead>
+    <tbody>
+        <tr class="worst">
+            <td><strong>Current (BrainLift HGM+CW)</strong></td>
+            <td><strong>8.26</strong></td><td>10.84</td><td>+4.36</td><td>25.3%</td><td>40.7%</td><td>63.5%</td>
+        </tr>
+        <tr><td>NWEA 1.0&times; (national avg)</td><td>6.03</td><td>7.81</td><td>&minus;3.38</td><td>34.7%</td><td>56.1%</td><td>28.5%</td></tr>
+        <tr><td>NWEA 1.5&times;</td><td>5.70</td><td>7.43</td><td>&minus;2.55</td><td>34.7%</td><td>55.6%</td><td>34.7%</td></tr>
+        <tr><td>NWEA 2.0&times;</td><td>5.46</td><td>7.17</td><td>&minus;1.72</td><td>42.7%</td><td>61.1%</td><td>37.2%</td></tr>
+        <tr><td>NWEA 2.5&times;</td><td>5.40</td><td>7.04</td><td>&minus;0.89</td><td>36.4%</td><td>58.6%</td><td>45.2%</td></tr>
+        <tr><td>NWEA 2.67&times; (optimal)</td><td>5.39</td><td>7.03</td><td>&minus;0.62</td><td>35.6%</td><td>57.7%</td><td>46.0%</td></tr>
+        <tr><td>NWEA 3.0&times;</td><td>5.41</td><td>7.07</td><td>&minus;0.06</td><td>33.6%</td><td>56.0%</td><td>49.0%</td></tr>
+        <tr class="best">
+            <td><strong>Blend (0.7F + 0.3CGP + 1&times;NWEA)</strong></td>
+            <td><strong>5.12</strong></td><td><strong>6.65</strong></td><td><strong>&minus;0.51</strong></td><td>38.1%</td><td>59.8%</td><td>43.5%</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-green">
+    <h4>The Blend Model Wins</h4>
+    <p>The blend model achieves the <strong>lowest MAE (5.12), lowest RMSE (6.65), and near-zero bias (&minus;0.51)</strong>. It also achieves a strong R&sup2; of 0.77 and has no single subgroup where it dramatically fails. Its bias of &minus;0.51 means it very slightly underpredicts on average &mdash; far better than the current +4.36 overprediction.</p>
+</div>
+
+<h3>Why the Blend Works</h3>
+<p>The blend model incorporates three complementary information sources:</p>
+<ol>
+    <li><strong>Fall RIT Score (70% weight):</strong> The student's actual current performance level. This is the single strongest predictor of the Winter score (r = 0.90+ for score-to-score correlation) and prevents wild deviations when CGP and actual scores diverge.</li>
+    <li><strong>CGP_RIT (30% weight):</strong> The BrainLift model's output. This captures the signal from test mastery and coursework that the Fall RIT alone doesn't show &mdash; students who are progressing through the platform should get a boost.</li>
+    <li><strong>NWEA Projected Growth (1&times; multiplier):</strong> Empirically derived growth norms from millions of students. This adds the expected growth based on the student's profile, something the current model ignores entirely.</li>
+</ol>
+
+<!-- ==================== 9. RECOMMENDED FORMULA ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec9">9. Recommended New Formula</h2>
+
+<h3>9.1 Primary Recommendation: Blend Model</h3>
+
+<div class="formula-box">
+    <div class="formula-label">Recommended Formula (Fall &rarr; Winter)</div>
+    <div class="formula-text">Predicted Winter RIT = 0.7 &times; Fall_RIT + 0.3 &times; CGP_RIT + 1.0 &times; NWEA_Projected_F2W_Growth</div>
+    <div class="formula-note">Where CGP_RIT = the BrainLift model's current output (HGM &rarr; anchor table &rarr; interpolated RIT score)</div>
+</div>
+
+<div class="stat-row">
+    <div class="stat-box">
+        <div class="stat-value green">5.12</div>
+        <div class="stat-label">MAE</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value green">6.65</div>
+        <div class="stat-label">RMSE</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value green">-0.51</div>
+        <div class="stat-label">Bias</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value green">0.77</div>
+        <div class="stat-label">R&sup2;</div>
+    </div>
+</div>
+
+<p><strong>Advantages over the current model:</strong></p>
+<ul>
+    <li>38% reduction in MAE (8.26 &rarr; 5.12)</li>
+    <li>39% reduction in RMSE (10.84 &rarr; 6.65)</li>
+    <li>Bias reduced from +4.36 to &minus;0.51 (88% closer to zero)</li>
+    <li>Students within &plusmn;5 RIT: 40.7% &rarr; 59.8% (47% improvement)</li>
+    <li>Preserves the BrainLift system's insight about coursework and test mastery</li>
+    <li>Easy to implement &mdash; uses data already in the system</li>
+</ul>
+
+<h3>9.2 Simple Alternative: NWEA 2.5&times;</h3>
+
+<div class="formula-box">
+    <div class="formula-label">Simple Alternative (No Platform Data Needed)</div>
+    <div class="formula-text">Predicted Winter RIT = Fall_RIT + 2.5 &times; NWEA_Projected_F2W_Growth</div>
+    <div class="formula-note">MAE: 5.40 | RMSE: 7.04 | Bias: &minus;0.89 | Requires only NWEA data</div>
+</div>
+
+<p>If implementing the blend model is not immediately feasible, the NWEA 2.5&times; model is a strong fallback that requires no platform-specific data. It beats the current model by 35% on MAE with almost no bias.</p>
+
+<h3>9.3 Dual-Purpose Approach</h3>
+
+<div class="callout callout-blue">
+    <h4>Recommendation: Use Both Models for Different Purposes</h4>
+    <p><strong>Blend model</strong> = Realistic prediction for student triage and intervention planning. This is what you expect the student to actually score.</p>
+    <p><strong>BrainLift model (current)</strong> = Aspirational "stretch target" for goal-setting. Relabel it as the "2X Goal Score" rather than "Predicted Score" to avoid confusion when most students inevitably fall below it.</p>
+</div>
+
+<!-- ==================== 10. SEASONAL ADJUSTMENTS ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec10">10. Seasonal Adjustments for Different Testing Windows</h2>
+
+<p>Growth is not linear across the school year. The blend model weights need adjustment depending on when the prediction is being made and when the target test occurs.</p>
+
+<table>
+    <thead>
+        <tr><th>Window</th><th>Duration</th><th>Fall Weight</th><th>CGP Weight</th><th>NWEA Mult.</th><th>Est. MAE</th><th>Key Factor</th></tr>
+    </thead>
+    <tbody>
+        <tr class="best"><td><strong>Fall &rarr; Winter</strong></td><td>~4 months</td><td>0.70</td><td>0.30</td><td>1.0&times; F2W</td><td>~5.1</td><td>Validated on current data</td></tr>
+        <tr><td><strong>Fall &rarr; Spring</strong></td><td>~8 months</td><td>0.60</td><td>0.40</td><td>1.0&times; F2S</td><td>~6&ndash;7</td><td>More coursework time; increase CGP weight</td></tr>
+        <tr><td><strong>Spring &rarr; Fall</strong></td><td>~5 months</td><td>0.85</td><td>0.15</td><td>1.0&times; S2F</td><td>~5&ndash;6</td><td>Summer slide dominates; CGP nearly useless</td></tr>
+        <tr><td><strong>Winter &rarr; Winter</strong></td><td>12 months</td><td>0.50</td><td>0.50</td><td>1.0&times; W2W</td><td>~7&ndash;8</td><td>Full year of data; equal weighting</td></tr>
+    </tbody>
+</table>
+
+<h3>10.1 Fall &rarr; Spring Predictions</h3>
+<ul>
+    <li><strong>Increase CGP weight to 0.40</strong> because more coursework will have accumulated by spring, giving the platform more signal.</li>
+    <li>NWEA Fall-to-Spring projected growth is larger than Fall-to-Winter (longer window). The multiplier may need to decrease from 2.67&times; to ~2.0&ndash;2.3&times; for spring.</li>
+    <li>Expect higher RMSE due to longer prediction horizon amplifying variance.</li>
+</ul>
+
+<h3>10.2 Spring &rarr; Fall Predictions (Over Summer)</h3>
+<ul>
+    <li><strong>Minimize CGP weight to 0.15.</strong> Summer learning loss (typically 1&ndash;3 RIT points in science) is the dominant factor, and coursework cannot protect against it.</li>
+    <li>Students who do summer coursework should receive a bonus term: <code>+ Summer_Effective_Grades &times; 0.2</code>.</li>
+    <li>Consider just using: <code>Spring_RIT + NWEA_Spring_to_Fall_Projection</code> without CGP.</li>
+</ul>
+
+<h3>10.3 Winter &rarr; Winter (Year-Over-Year)</h3>
+<ul>
+    <li>With a full year of coursework data, CGP carries maximal information. <strong>Weight CGP and prior score equally (0.50/0.50).</strong></li>
+    <li>This window is best for annual benchmarking but least useful for immediate intervention since the horizon is too long.</li>
+</ul>
+
+<div class="callout callout-amber">
+    <h4>Important Caveat</h4>
+    <p>The seasonal weights above are <strong>starting estimates</strong> based on the Fall &rarr; Winter validation and standard psychometric principles. They should be refit as actual Spring 2026 and Fall 2026 data become available. Each year's data should be used to cross-validate and update the multipliers.</p>
+</div>
+
+<!-- ==================== 11. IMPLEMENTATION ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="sec11">11. Implementation Guidance</h2>
+
+<h3>11.1 How to Calculate the New Prediction</h3>
+<p>For each science student, the formula requires three values already in the system:</p>
+<ol>
+    <li><strong>Fall_RIT</strong> &mdash; from the student's Fall 2025&ndash;26 MAP score (column: <code>Fall 2025-26 RIT Score</code>)</li>
+    <li><strong>CGP_RIT</strong> &mdash; convert the existing Current Grade Prediction to RIT using the anchor table above (or keep the existing <code>Predicted RIT Score</code> column as a proxy)</li>
+    <li><strong>NWEA_Projected_Growth</strong> &mdash; from the NWEA growth projection for the student's test window (column: <code>NWEA Projected Fall-to-Winter Growth</code>)</li>
+</ol>
+
+<h4>Calculation Example</h4>
+<div class="callout callout-gray">
+    <p><strong>Student:</strong> Fall RIT = 211, CGP = 2.5 &rarr; CGP_RIT = 210.5, NWEA Proj = 2.0</p>
+    <p><strong>Blend prediction:</strong> 0.7(211) + 0.3(210.5) + 1.0(2.0) = 147.7 + 63.15 + 2.0 = <strong>212.85 &cong; 213 RIT</strong></p>
+    <p><strong>Current model prediction:</strong> 210 RIT</p>
+    <p><strong>Actual Winter score:</strong> 212 RIT</p>
+    <p>Blend error: +1. Current model error: &minus;2. Both reasonable, but the blend is closer.</p>
+</div>
+
+<h3>11.2 Three Benchmarks Per Student</h3>
+
+<table>
+    <thead><tr><th>Benchmark</th><th>Formula</th><th>Purpose</th></tr></thead>
+    <tbody>
+        <tr><td style="color:#dc2626;font-weight:600;">Floor (1&times;)</td><td>Fall RIT + NWEA Projected Growth</td><td>Minimum acceptable &mdash; national average rate</td></tr>
+        <tr><td style="color:#2563eb;font-weight:600;">Target (Blend)</td><td>0.7&times;Fall + 0.3&times;CGP_RIT + 1&times;NWEA</td><td>Realistic expectation given coursework progress</td></tr>
+        <tr><td style="color:#16a34a;font-weight:600;">Stretch (2&times;)</td><td>Fall RIT + 2 &times; NWEA Projected Growth</td><td>Aspirational goal for accelerated learning</td></tr>
+    </tbody>
+</table>
+
+<h3>11.3 Monthly Prediction Updates</h3>
+<p>The blend model enables easy monthly updates:</p>
+<ul>
+    <li><strong>Fall_RIT</strong> stays fixed for the school year.</li>
+    <li><strong>CGP_RIT</strong> updates as students master new grades and complete coursework.</li>
+    <li><strong>NWEA_Projected_Growth</strong> stays fixed for the testing window.</li>
+    <li>Each month, recalculate predictions and re-sort students into triage tiers.</li>
+</ul>
+
+<h3>11.4 Revalidation Schedule</h3>
+<ol>
+    <li><strong>Spring 2026:</strong> When Spring MAP scores arrive, validate the blend model on Fall &rarr; Spring predictions. Refit the CGP weight and NWEA multiplier if needed.</li>
+    <li><strong>Fall 2026:</strong> Validate Spring &rarr; Fall predictions (summer slide). Update the Summer model weights.</li>
+    <li><strong>Winter 2027:</strong> Full annual revalidation. Compare this year's model to last year's. Publish updated weights.</li>
+</ol>
+
+<!-- ==================== APPENDIX A ==================== -->
+<div class="page-break"></div>
+<h2 class="section-title" id="appA">Appendix A: Full CGP-to-RIT Mapping Table</h2>
+
+<p>All unique CGP values observed in the science dataset and their corresponding Predicted RIT scores, with calculated values from the interpolation model.</p>
+
+<table>
+    <thead><tr><th>CGP</th><th>File's Predicted RIT</th><th>Calculated RIT</th><th>Difference</th></tr></thead>
+    <tbody>
+        <tr><td>2.00</td><td>207</td><td>207.0</td><td>0.0</td></tr>
+        <tr><td>2.10</td><td>208</td><td>207.7</td><td>0.3</td></tr>
+        <tr><td>2.20</td><td>208</td><td>208.4</td><td>0.4</td></tr>
+        <tr><td>2.30</td><td>208</td><td>209.1</td><td>1.1</td></tr>
+        <tr><td>2.40</td><td>209</td><td>209.8</td><td>0.8</td></tr>
+        <tr><td>2.50</td><td>210</td><td>210.5</td><td>0.5</td></tr>
+        <tr><td>2.70</td><td>211</td><td>211.9</td><td>0.9</td></tr>
+        <tr><td>3.00</td><td>214</td><td>214.0</td><td>0.0</td></tr>
+        <tr><td>3.30</td><td>217</td><td>217.0</td><td>0.0</td></tr>
+        <tr><td>3.40</td><td>218</td><td>218.0</td><td>0.0</td></tr>
+        <tr><td>3.50</td><td>219</td><td>219.0</td><td>0.0</td></tr>
+        <tr><td>3.60</td><td>220</td><td>220.0</td><td>0.0</td></tr>
+        <tr><td>3.70</td><td>221</td><td>221.0</td><td>0.0</td></tr>
+        <tr><td>4.00</td><td>224</td><td>224.0</td><td>0.0</td></tr>
+        <tr><td>4.30</td><td>227</td><td>227.3</td><td>0.3</td></tr>
+        <tr><td>4.50</td><td>229</td><td>229.5</td><td>0.5</td></tr>
+        <tr><td>5.00</td><td>235</td><td>235.0</td><td>0.0</td></tr>
+        <tr><td>5.50</td><td>236</td><td>235.5</td><td>0.5</td></tr>
+        <tr><td>6.00</td><td>236</td><td>236.0</td><td>0.0</td></tr>
+        <tr><td>6.50</td><td>238</td><td>238.5</td><td>0.5</td></tr>
+        <tr><td>6.60</td><td>239</td><td>239.0</td><td>0.0</td></tr>
+        <tr><td>7.00</td><td>241</td><td>241.0</td><td>0.0</td></tr>
+        <tr><td>7.50</td><td>243</td><td>243.0</td><td>0.0</td></tr>
+        <tr><td>8.00</td><td>245</td><td>245.0</td><td>0.0</td></tr>
+        <tr><td>9.00</td><td>249</td><td>249.0</td><td>0.0</td></tr>
+        <tr><td>10.00</td><td>249</td><td>249.0</td><td>0.0 (capped)</td></tr>
+    </tbody>
+</table>
+
+<!-- ==================== APPENDIX B ==================== -->
+<h2 class="section-title" id="appB">Appendix B: Full Model Comparison Data</h2>
+
+<table>
+    <thead>
+        <tr><th>Model</th><th>MAE</th><th>RMSE</th><th>Bias</th><th>&plusmn;3</th><th>&plusmn;5</th><th>Over%</th><th>Under%</th></tr>
+    </thead>
+    <tbody>
+        <tr class="best"><td><strong>Blend (0.7F+0.3CGP+1xNWEA)</strong></td><td><strong>5.12</strong></td><td><strong>6.65</strong></td><td><strong>&minus;0.51</strong></td><td>38.1%</td><td>59.8%</td><td>43.5%</td><td>56.5%</td></tr>
+        <tr><td>NWEA 2.67&times; (optimal mult)</td><td>5.39</td><td>7.03</td><td>&minus;0.62</td><td>35.6%</td><td>57.7%</td><td>46.0%</td><td>54.0%</td></tr>
+        <tr><td>NWEA 2.5&times;</td><td>5.40</td><td>7.04</td><td>&minus;0.89</td><td>36.4%</td><td>58.6%</td><td>45.2%</td><td>54.8%</td></tr>
+        <tr><td>NWEA 3.0&times;</td><td>5.41</td><td>7.07</td><td>&minus;0.06</td><td>33.6%</td><td>56.0%</td><td>49.0%</td><td>51.0%</td></tr>
+        <tr><td>NWEA 2.0&times;</td><td>5.46</td><td>7.17</td><td>&minus;1.72</td><td>42.7%</td><td>61.1%</td><td>37.2%</td><td>62.8%</td></tr>
+        <tr><td>NWEA 1.5&times;</td><td>5.70</td><td>7.43</td><td>&minus;2.55</td><td>34.7%</td><td>55.6%</td><td>34.7%</td><td>65.3%</td></tr>
+        <tr><td>NWEA 1.0&times; (national avg)</td><td>6.03</td><td>7.81</td><td>&minus;3.38</td><td>34.7%</td><td>56.1%</td><td>28.5%</td><td>71.5%</td></tr>
+        <tr class="worst"><td><strong>Current (BrainLift HGM+CW)</strong></td><td><strong>8.26</strong></td><td><strong>10.84</strong></td><td><strong>+4.36</strong></td><td>25.3%</td><td>40.7%</td><td>63.5%</td><td>36.5%</td></tr>
+    </tbody>
+</table>
+
+<div class="footnote">
+    <p><strong>Definitions:</strong> MAE = Mean Absolute Error (average distance from actual score). RMSE = Root Mean Squared Error (penalizes large errors). Bias = mean signed error (positive = overprediction). &plusmn;3/&plusmn;5 = % of predictions within 3 or 5 RIT points of actual. Over% = % of predictions that exceeded the actual score.</p>
+    <p><strong>Validation set:</strong> 241 science students who took both Fall 2025&ndash;26 and Winter 2025&ndash;26 MAP tests. All metrics are in-sample; out-of-sample MAE may be 0.5&ndash;1.0 points higher.</p>
+    <p><strong>Data sources:</strong> Student-Level Predictions file (1,613 rows, 315 science), Science MAP Consolidated file (288 science rows), MAP Scores by Email file (1,739 rows). Cross-referenced by student name and email.</p>
+</div>
+
+</body>
+</html>
